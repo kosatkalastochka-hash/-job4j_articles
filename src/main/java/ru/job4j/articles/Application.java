@@ -19,10 +19,11 @@ public class Application {
     public static void main(String[] args) {
         var properties = loadProperties();
         var wordStore = new WordStore(properties);
+        var words = wordStore.findAll();
         var articleStore = new ArticleStore(properties);
-        var articleGenerator = new RandomArticleGenerator();
-        var articleService = new SimpleArticleService(articleGenerator);
-        articleService.generate(wordStore, TARGET_COUNT, articleStore);
+        var articleGenerator = new RandomArticleGenerator(words);
+        var articleService = new SimpleArticleService(articleGenerator,words);
+        articleService.generate(TARGET_COUNT, articleStore);
     }
 
     private static Properties loadProperties() {

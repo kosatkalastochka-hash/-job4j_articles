@@ -7,6 +7,7 @@ import ru.job4j.articles.model.Word;
 import ru.job4j.articles.service.generator.ArticleGenerator;
 import ru.job4j.articles.store.Store;
 
+import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -15,19 +16,19 @@ public class SimpleArticleService implements ArticleService {
     private static final Logger LOGGER = LoggerFactory.getLogger(SimpleArticleService.class.getSimpleName());
 
     private final ArticleGenerator articleGenerator;
+    private final List<Word> words;
 
-    public SimpleArticleService(ArticleGenerator articleGenerator) {
+    public SimpleArticleService(ArticleGenerator articleGenerator, List<Word> words) {
         this.articleGenerator = articleGenerator;
+        this.words = words;
     }
 
     @Override
-    public void generate(Store<Word> wordStore, int count, Store<Article> articleStore) {
-        LOGGER.info("Геренация статей в количестве {}", count);
-        var words = wordStore.findAll();
-        var articles = IntStream.iterate(0, i -> i < count, i -> i + 1)
+    public void generate(int count, Store<Article> articleStore) {
+        LOGGER.info("Генерация статей в количестве {}", count);
+        IntStream.range(0, count)
                 .peek(i -> LOGGER.info("Сгенерирована статья № {}", i))
                 .mapToObj((x) -> articleGenerator.generate(words))
-                .collect(Collectors.toList());
-        articles.forEach(articleStore::save);
+                        .forEach(articleStore::save);
     }
 }
